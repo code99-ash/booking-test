@@ -1,0 +1,40 @@
+# Node modules
+node_modules/
+
+# Build output
+dist/
+
+# Environment variables
+.env
+.env.test
+.env.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Coverage directory (if using Jest)
+coverage/
+
+# Temporary files
+*.tmp
+*.log
+
+# IDE & editor settings
+.vscode/
+.idea/
+
+# OS-specific
+.DS_Store
+Thumbs.db
+
+# Sequelize migrations (compiled)
+migrations/*.js
+seeders/*.js
+
+# Optional: lock files if you don't want them in repo
+# package-lock.json
+# yarn.lock
+# pnpm-lock.yaml
