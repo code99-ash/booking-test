@@ -1,5 +1,6 @@
 import swaggerJsdoc from 'swagger-jsdoc';
 import { version } from '../../package.json';
+import bookingSchema from './booking-schema.swagger';
 import commonSchema from './common-schema.swagger';
 import propertySchema from './prop-schema.swagger';
 import userSchema from './user-schema.swagger';
@@ -21,6 +22,7 @@ const options: swaggerJsdoc.Options = {
         schemas: {
             ...userSchema,
             ...propertySchema,
+            ...bookingSchema,
             ...commonSchema
         },
         securitySchemes: {
