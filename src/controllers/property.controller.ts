@@ -26,7 +26,8 @@ export async function getPropertyById(req: Request, res: Response) {
 // [POST] /properties - create a new property
 export async function createProperty(req: Request, res: Response) {
   try {
-    const { title, description, pricePerNight, availableFrom, availableTo, createdBy } = req.body;
+    const createdBy = req.user?.id as number; // Ascertained by middleware
+    const { title, description, pricePerNight, availableFrom, availableTo } = req.body;
     const property = await Property.create({
       title,
       description,

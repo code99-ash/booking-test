@@ -25,7 +25,12 @@ export default class User extends Model {
     @Column({ type: 
         DataType.STRING, 
         allowNull: false, 
-        unique: true 
+        unique: true,
+        validate: {
+            isEmail: {
+              msg: 'Please provide a valid email address'
+            }
+        }
     })
     email!: string;
 

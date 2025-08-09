@@ -16,6 +16,8 @@
     "node_modules",
     "dist",
     "eslint.config.ts",
-    "prettier.config.ts"
+    "prettier.config.ts",
+    "jest.config.ts",
+    "__tests__"
   ]
 }

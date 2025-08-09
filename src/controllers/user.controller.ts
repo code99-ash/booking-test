@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
+import { isEmail } from 'validator';
 import User from '../models/user.model';
 
 export async function register(req: Request, res: Response) {
@@ -8,6 +9,10 @@ export async function register(req: Request, res: Response) {
 
     if (!email || !password) {
       return res.status(400).json({ error: 'Email and password are required' });
+    }
+
+    if (!isEmail(email)) {
+      return res.status(400).json({ error: 'Please provide a valid email address' });
     }
 
     const existing = await User.findOne({ where: { email } });
