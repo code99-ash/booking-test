@@ -1,6 +1,8 @@
 import swaggerJsdoc from 'swagger-jsdoc';
 import { version } from '../../package.json';
-import userSwagger from './user-schema.swagger';
+import commonSchema from './common-schema.swagger';
+import propertySchema from './prop-schema.swagger';
+import userSchema from './user-schema.swagger';
 
 const options: swaggerJsdoc.Options = {
   definition: {
@@ -17,7 +19,9 @@ const options: swaggerJsdoc.Options = {
     ],
     components: {
         schemas: {
-            ...userSwagger
+            ...userSchema,
+            ...propertySchema,
+            ...commonSchema
         },
         securitySchemes: {
             bearerAuth: {
