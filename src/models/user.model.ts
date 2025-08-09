@@ -1,15 +1,15 @@
-import { 
-    Table, 
-    Column, 
-    Model, 
-    DataType, 
-    BeforeCreate, 
-    BeforeUpdate, 
-    HasMany 
-} from 'sequelize-typescript';
 import bcrypt from 'bcryptjs';
-import Property from './property.model';
+import {
+    BeforeCreate,
+    BeforeUpdate,
+    Column,
+    DataType,
+    HasMany,
+    Model,
+    Table,
+} from 'sequelize-typescript';
 import Booking from './booking.model';
+import Property from './property.model';
 
 export type UserRole = 'admin' | 'regular';
 

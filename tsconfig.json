@@ -9,5 +9,11 @@
       "emitDecoratorMetadata": true,
       "experimentalDecorators": true,
       "skipLibCheck": true
-    }
+    },
+    "exclude": [
+      "node_modules",
+      "dist",
+      "eslint.config.ts",
+      "prettier.config.ts"
+    ]
 }
