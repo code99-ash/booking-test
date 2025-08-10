@@ -79,6 +79,23 @@ const propertySchema = {
         },
       },
     },
+
+    PropertyUpdateInput: {
+      type: 'object',
+      properties: {
+        title: { type: 'string', example: 'Updated Cottage' },
+        description: { type: 'string', example: 'Updated description' },
+        pricePerNight: { type: 'number', format: 'float', example: 150 },
+        range: {
+          type: 'object',
+          required: ['availableFrom', 'availableTo'],
+          properties: {
+            availableFrom: { type: 'string', format: 'date', example: '2025-09-01' },
+            availableTo: { type: 'string', format: 'date', example: '2025-12-15' }
+          }
+        }
+      }
+    },
   
     ErrorResponse: {
       type: 'object',

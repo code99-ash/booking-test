@@ -47,11 +47,19 @@ export async function updateProperty(req: Request, res: Response) {
   try {
     const property = await Property.findByPk(req.params.id);
     if (!property) return res.status(404).json({ message: 'Property not found' });
-
-    await property.update(req.body);
+    
+    const { range, ...rest } = req.body;
+    await property.update({ ...rest, ...range });
+    
+    // Reload the instance to get fresh data from database
+    await property.reload();
+    
     res.json(property);
   } catch (error) {
-    res.status(500).json({ message: 'Failed to update property' });
+    res.status(500).json({ 
+      message: 'Failed to update property',
+      error: error instanceof Error ? error.message : 'Unknown error' 
+    });
   }
 }
 

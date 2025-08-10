@@ -8,13 +8,9 @@ beforeAll(async () => {
   await sequelize.sync({ force: true });
 });
 
-afterEach(async () => {
-  // Clear all tables after each test
+afterAll(async () => {
   await Booking.destroy({ where: {}, truncate: true, cascade: true });
   await Property.destroy({ where: {}, truncate: true, cascade: true });
   await User.destroy({ where: {}, truncate: true, cascade: true });
-});
-
-afterAll(async () => {
   await sequelize.close();
 });

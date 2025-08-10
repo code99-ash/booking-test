@@ -9,6 +9,14 @@ describe('User Model and API', () => {
     password: 'Test@1234',
   };
 
+  beforeAll(async () => {
+    await User.sync({ force: true });
+  });
+
+  beforeEach(async () => {
+    await User.destroy({ where: {} });
+  });
+
   describe('Model Methods', () => {
     it('should hash password before creating', async () => {
       const user = await User.create(testUser);
@@ -93,7 +101,7 @@ describe('User Model and API', () => {
         .post('/api/v1/users/register')
         .send(testUser);
 
-      expect(res.status).toBe(400);
+      expect(res.status).toBe(409);
     });
   });
 });

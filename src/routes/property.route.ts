@@ -9,6 +9,7 @@ import {
 } from '../controllers/property.controller';
 import { adminOnly } from '../middleware/admin-only';
 import { authenticate } from '../middleware/auth';
+import { validateAvailability, validateCreateProperty, validateUpdateProperty } from '../middleware/validators';
 
 const router = Router();
 
@@ -101,7 +102,13 @@ router.get('/:id', getPropertyById);
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.post('/', authenticate, adminOnly, createProperty);
+router.post(
+    '/', 
+    authenticate, 
+    adminOnly, 
+    validateCreateProperty, 
+    createProperty
+);
 
 /**
  * @swagger
@@ -114,7 +121,6 @@ router.post('/', authenticate, adminOnly, createProperty);
  *     parameters:
  *       - in: path
  *         name: id
- *         description: Property ID
  *         required: true
  *         schema:
  *           type: integer
@@ -123,13 +129,7 @@ router.post('/', authenticate, adminOnly, createProperty);
  *       content:
  *         application/json:
  *           schema:
- *             $ref: '#/components/schemas/PropertyInput'
- *           example:
- *             title: "Updated Cottage"
- *             description: "Updated description"
- *             pricePerNight: 150
- *             availableFrom: "2025-09-01"
- *             availableTo: "2025-12-15"
+ *             $ref: '#/components/schemas/PropertyUpdateInput'
  *     responses:
  *       200:
  *         description: Property updated successfully
@@ -137,14 +137,18 @@ router.post('/', authenticate, adminOnly, createProperty);
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/Property'
+ *       400:
+ *         description: Invalid input
  *       404:
  *         description: Property not found
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
- */
-router.put('/:id', authenticate, adminOnly, updateProperty);
+*/
+router.put(
+    '/:id', 
+    authenticate, 
+    adminOnly, 
+    validateUpdateProperty,
+    updateProperty
+);
 
 /**
  * @swagger
@@ -214,6 +218,6 @@ router.delete('/:id', authenticate, adminOnly,  deleteProperty);
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.get('/:id/availability', getAvailability);
+router.get('/:id/availability', validateAvailability, getAvailability);
 
 export default router;

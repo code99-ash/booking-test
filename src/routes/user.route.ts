@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { login, me, register } from '../controllers/user.controller';
 import { authenticate } from '../middleware/auth';
+import { validateLogin, validateRegister } from '../middleware/validators';
 
 const router = Router();
 
@@ -43,7 +44,7 @@ const router = Router();
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.post('/register', register);
+router.post('/register', validateRegister, register);
 
 /**
  * @swagger
@@ -81,7 +82,7 @@ router.post('/register', register);
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.post('/login', login);
+router.post('/login', validateLogin, login);
 
 /**
  * @swagger

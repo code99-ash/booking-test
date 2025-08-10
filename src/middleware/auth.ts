@@ -16,6 +16,7 @@ export async function authenticate(req: AuthRequest, res: Response, next: NextFu
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET!) as { id: number };
     const user = await User.findByPk(decoded.id);
+
     if (!user) return res.status(401).json({ error: 'User not found' });
 
     req.user = user;
