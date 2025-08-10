@@ -1,5 +1,7 @@
 # Interview Test Project
 
+**Repository:** [https://github.com/code99-ash/booking-test](https://github.com/code99-ash/booking-test)
+
 A Node.js/TypeScript backend application using Express and Sequelize (PostgreSQL) for managing bookings, users, and properties. Includes JWT authentication, input validation, Swagger API documentation, and a comprehensive test suite.
 
 ## Features
@@ -35,14 +37,17 @@ A Node.js/TypeScript backend application using Express and Sequelize (PostgreSQL
 ### Installation
 1. **Clone the repository:**
    ```bash
-   git clone <repo-url>
-   cd interview-test
+   git clone https://github.com/code99-ash/booking-test.git
    ```
-2. **Install dependencies:**
+2. **Change directory:**
+   ```bash
+   cd booking-test
+   ```
+3. **Install dependencies:**
    ```bash
    npm install
    ```
-3. **Configure environment variables:**
+4. **Configure environment variables:**
    - Copy `.env` from `.env.example` and `.env.test` from `.env.test.example`, then update values as needed:
      ```env
      PORT=3000
@@ -86,6 +91,37 @@ A Node.js/TypeScript backend application using Express and Sequelize (PostgreSQL
 - Swagger UI available at: [http://localhost:3000/api/v1/docs](http://localhost:3000/api/v1/docs)
 - Endpoints can be tested directly in the browser.
 
+### Assumptions
+
+**Check property availability:**
+
+`GET /api/v1/properties/:id/availability?from=YYYY-MM-DD&to=YYYY-MM-DD`
+
+If the property is not available for the user's requested date range, the API will return other possible available date ranges within the specified period. This helps users find alternative booking slots if their preferred dates are unavailable.
+
+**Example:**
+```bash
+curl "http://localhost:3000/api/v1/properties/1/availability?from=2025-06-01&to=2025-06-07"
+```
+
+**Possible Response (when some dates are booked):**
+```json
+{
+  "availability": [
+    { "from": "2025-06-01", "to": "2025-06-02" },
+    { "from": "2025-06-04", "to": "2025-06-05" },
+    { "from": "2025-06-06", "to": "2025-06-07" }
+  ]
+}
+```
+
+If the property is fully booked for the entire range, the response will be:
+```json
+{
+  "availability": []
+}
+```
+
 ## Testing
 - Tests use Jest and Supertest.
 - To run tests:
@@ -116,11 +152,13 @@ A Node.js/TypeScript backend application using Express and Sequelize (PostgreSQL
    ```
 3. Commit changes:
    ```bash
-   git commit -am 'Add new feature'
+   git commit -am 'feat: add new feature'
    ```
 4. Push to the branch:
    ```bash
    git push origin feature/your-feature
    ```
 5. Open a pull request
+
+**Note:** Further commits require using Husky-managed git hooks. Commit messages must comply with the rules enforced by Husky and commitlint (e.g., conventional commit messages). If a commit does not follow the required format, it will be rejected by the pre-commit or commit-msg hooks in the `.husky` directory.
 
