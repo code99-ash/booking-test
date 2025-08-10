@@ -1,29 +1,35 @@
 # Interview Test Project
 
-A Node.js/TypeScript backend application using Express and Sequelize (PostgreSQL) for managing bookings, users, and properties. Includes JWT authentication, validation, and Swagger API documentation.
+A Node.js/TypeScript backend application using Express and Sequelize (PostgreSQL) for managing bookings, users, and properties. Includes JWT authentication, input validation, Swagger API documentation, and a comprehensive test suite.
 
 ## Features
-- User authentication (JWT)
-- Property and booking management
-- Input validation with Zod
-- PostgreSQL with Sequelize ORM
-- API documentation via Swagger
-- Comprehensive testing with Jest
-- Linting and formatting with ESLint/Prettier
+- **User authentication** with JWT
+- **Property and booking management**
+- **Availability calculation API** for properties, including:
+  - Full availability
+  - Gaps between bookings
+  - Fully booked periods
+  - Back-to-back booking handling
+  - Validation of requested date ranges
+- **Input validation** with Zod
+- **PostgreSQL with Sequelize ORM**
+- **API documentation** via Swagger
+- **Comprehensive testing** with Jest + Supertest
+- **Code quality** enforced by ESLint, Prettier, and Husky pre-commit hooks
 
 ## Tech Stack
-- Node.js, TypeScript
+- Node.js & TypeScript
 - Express.js
 - Sequelize & PostgreSQL
-- Jest (testing)
-- ESLint, Prettier (code quality)
+- Jest + Supertest (testing)
+- ESLint, Prettier (linting/formatting)
 - Husky (git hooks)
 
 ## Getting Started
 
 ### Prerequisites
-- Node.js (v18+ recommended)
-- npm (v9+ recommended)
+- Node.js **v18+** (recommended)
+- npm **v9+** (recommended)
 - PostgreSQL (local or remote instance)
 
 ### Installation
@@ -37,7 +43,7 @@ A Node.js/TypeScript backend application using Express and Sequelize (PostgreSQL
    npm install
    ```
 3. **Configure environment variables:**
-   - Copy `.env` and `.env.test` if needed, and update values as required:
+   - Copy `.env` from `.env.example` and `.env.test` from `.env.test.example`, then update values as needed:
      ```env
      PORT=3000
      DB_HOST=localhost
@@ -46,9 +52,10 @@ A Node.js/TypeScript backend application using Express and Sequelize (PostgreSQL
      DB_NAME=booking_dev
      JWT_SECRET=supersecret
      ```
-   - Ensure your PostgreSQL server is running and the database exists.
+   - Make sure PostgreSQL is running and the database exists.
 
-### Running the Application
+## Running the Application
+
 - **Development mode (auto-reload):**
   ```bash
   npm run dev
@@ -62,58 +69,58 @@ A Node.js/TypeScript backend application using Express and Sequelize (PostgreSQL
   npm start
   ```
 
-### Database Setup
-- The database schema is automatically synced on server start in development mode (no manual migrations required).
-- For tests, a separate test database is used as per `.env.test`.
+## Database Setup
+- In development mode, the schema is auto-synced (no manual migrations required).
+- For testing, `.env.test` defines a separate test database.
 
-### Scripts
+## Scripts
 - `npm run dev` — Start dev server with auto-reload
 - `npm run build` — Compile TypeScript to `dist/`
 - `npm start` — Run compiled server
 - `npm test` — Run tests with coverage
 - `npm run lint` — Lint code
-- `npm run lint:fix` — Lint and auto-fix
+- `npm run lint:fix` — Auto-fix lint issues
 - `npm run format` — Format code with Prettier
 
-### API Documentation
-- Swagger UI is available at: [http://localhost:3000/api/v1/docs](http://localhost:3000/api/v1/docs)
-- Explore and test endpoints directly from the browser.
+## API Documentation
+- Swagger UI available at: [http://localhost:3000/api/v1/docs](http://localhost:3000/api/v1/docs)
+- Endpoints can be tested directly in the browser.
 
-### Testing
-- Tests are written with Jest and Supertest.
+## Testing
+- Tests use Jest and Supertest.
 - To run tests:
   ```bash
   npm test
   ```
-- Test coverage reports are generated in the `coverage/` directory.
+- Coverage reports are generated in `coverage/`.
 
-### Linting & Formatting
-- Lint code:
+## Linting & Formatting
+- **Lint code:**
   ```bash
   npm run lint
   ```
-- Auto-fix lint issues:
+- **Auto-fix lint issues:**
   ```bash
   npm run lint:fix
   ```
-- Format code:
+- **Format code:**
   ```bash
   npm run format
   ```
 
-### Contributing
+## Contributing
 1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/your-feature`)
-3. Commit your changes (`git commit -am 'Add new feature'`)
-4. Push to the branch (`git push origin feature/your-feature`)
+2. Create your branch:
+   ```bash
+   git checkout -b feature/your-feature
+   ```
+3. Commit changes:
+   ```bash
+   git commit -am 'Add new feature'
+   ```
+4. Push to the branch:
+   ```bash
+   git push origin feature/your-feature
+   ```
 5. Open a pull request
 
----
-
-**Note:**
-- `.env` and `.env.test` are ignored by git. Do not commit sensitive credentials.
-- The database is auto-synced; for production, consider using migrations for better control.
-
----
-
-© 2024 Interview Test Project 
