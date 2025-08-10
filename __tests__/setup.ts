@@ -9,7 +9,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await Booking.destroy({ where: {}, truncate: true, cascade: true });
+  await Booking.destroy({ where: {}, truncate: true, cascade: true });  
   await Property.destroy({ where: {}, truncate: true, cascade: true });
   await User.destroy({ where: {}, truncate: true, cascade: true });
   await sequelize.close();

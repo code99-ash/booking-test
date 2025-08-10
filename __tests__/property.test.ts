@@ -1,7 +1,9 @@
 import request from 'supertest';
 import { app } from '../src/app';
 import sequelize from '../src/config/db';
+import Booking from '../src/models/booking.model';
 import Property from '../src/models/property.model';
+import User from '../src/models/user.model';
 
 describe('Property API', () => {
     const testUser = {
@@ -10,21 +12,34 @@ describe('Property API', () => {
         role: 'admin'
     };
 
+    const testPropertyData = {
+        title: 'Test Property',
+        description: 'Test description',
+        pricePerNight: 100,
+        availableFrom: '2025-01-01',
+        availableTo: '2025-12-31'
+    };
+
     let authToken: string;
     let testProperty: Property;
     let testUserId: number;
 
     beforeAll(async () => {
-        await sequelize.sync({ force: true });
-        
-        // Register test user through API
+        await sequelize.sync({ force: true }); // Reset DB
+    });
+
+    beforeEach(async () => {
+        // Clean up and recreate test data for each test
+        await Booking.destroy({ where: {} });
+        await Property.destroy({ where: {} });
+        await User.destroy({ where: {} });
+
+        // Register test user
         const registerRes = await request(app)
         .post('/api/v1/users/register')
         .send(testUser);
-        
-    
         testUserId = registerRes.body.id;
-    
+
         // Login to get token
         const loginRes = await request(app)
         .post('/api/v1/users/login')
@@ -32,220 +47,228 @@ describe('Property API', () => {
             email: testUser.email,
             password: testUser.password
         });
-        
         authToken = loginRes.body.token;
-        
-    
-        // Create test property through API
+
+        // Create test property
         const propertyRes = await request(app)
         .post('/api/v1/properties')
         .set('Authorization', `Bearer ${authToken}`)
-        .send({
-            title: 'Test Property',
-            description: 'Test description',
-            pricePerNight: 100,
-            availableFrom: '2025-01-01',
-            availableTo: '2025-12-31'
-        });
-    
+        .send(testPropertyData);
         testProperty = propertyRes.body;
-        
+    });
+
+    afterAll(async () => {
+        await sequelize.close(); // Close DB connection
     });
 
     describe('POST /properties', () => {
         it('should create a new property', async () => {
-            const propertyData = {
-                title: 'Beach Villa',
-                description: 'Luxury villa with ocean view',
-                pricePerNight: 250,
-                availableFrom: '2025-01-01',
-                availableTo: '2025-12-31'
-            };
+        const res = await request(app)
+            .post('/api/v1/properties')
+            .set('Authorization', `Bearer ${authToken}`)
+            .send({
+            title: 'Beach Villa',
+            description: 'Luxury villa with ocean view',
+            pricePerNight: 250,
+            availableFrom: '2025-01-01',
+            availableTo: '2025-12-31'
+            });
 
-            const res = await request(app)
-                .post('/api/v1/properties')
-                .set('Authorization', `Bearer ${authToken}`)
-                .send(propertyData);
-
-            expect(res.status).toBe(201);
-            expect(res.body).toHaveProperty('id');
-            expect(res.body.title).toBe(propertyData.title);
-            expect(res.body.createdBy).toBe(testUserId);
+        expect(res.status).toBe(201);
+        expect(res.body).toMatchObject({
+            title: 'Beach Villa',
+            createdBy: testUserId
+        });
         });
 
         it('should reject invalid property data', async () => {
-            const res = await request(app)
-                .post('/api/v1/properties')
-                .set('Authorization', `Bearer ${authToken}`)
-                .send({
-                    title: '', // Invalid empty title
-                    description: 'Short',
-                    pricePerNight: -100 // Invalid negative price
-                });
+        const res = await request(app)
+            .post('/api/v1/properties')
+            .set('Authorization', `Bearer ${authToken}`)
+            .send({
+            title: '', // Invalid
+            pricePerNight: -100 // Invalid
+            });
 
-            expect(res.status).toBe(400);
+        expect(res.status).toBe(400);
         });
     });
 
-    // describe('GET /properties', () => {
-    //     it('should list all properties', async () => {
-    //         // Create additional property directly in DB
-    //         await Property.create({
-    //             title: 'Second Property',
-    //             description: 'Another property',
-    //             pricePerNight: 150,
-    //             availableFrom: '2025-01-01',
-    //             availableTo: '2025-12-31',
-    //             createdBy: testUserId
-    //         });
+    it('should list all properties', async () => {
+        // Create first property
+        await request(app)
+        .post('/api/v1/properties')
+        .set('Authorization', `Bearer ${authToken}`)
+        .send(testPropertyData);
+    
+        // Create second property
+        await request(app)
+        .post('/api/v1/properties')
+        .set('Authorization', `Bearer ${authToken}`)
+        .send({
+            title: 'Second Property',
+            pricePerNight: 150,
+            availableFrom: '2025-01-01',
+            availableTo: '2025-12-31'
+        });
+    
+        const res = await request(app).get('/api/v1/properties');
+        expect(res.body).toHaveLength(2);
+    });
 
-    //         const res = await request(app)
-    //             .get('/api/v1/properties');
+    describe('GET /properties/:id', () => {
+        it('should get a property by ID', async () => {
+        const res = await request(app)
+            .get(`/api/v1/properties/${testProperty.id}`);
 
-    //         expect(res.status).toBe(200);
-    //         expect(Array.isArray(res.body)).toBe(true);
-    //         expect(res.body.length).toBe(2);
-    //     });
-    // });
+        expect(res.status).toBe(200);
+        expect(res.body.id).toBe(testProperty.id);
+        });
 
-    // describe('GET /properties/:id', () => {
-    //     it('should get a property by ID', async () => {
-    //         const res = await request(app)
-    //             .get(`/api/v1/properties/${testProperty.id}`);
+        it('should return 404 for non-existent property', async () => {
+        const res = await request(app).get('/api/v1/properties/9999');
+        expect(res.status).toBe(404);
+        });
+    });
 
-    //         expect(res.status).toBe(200);
-    //         expect(res.body.id).toBe(testProperty.id);
-    //         });
+    describe('PUT /properties/:id', () => {
+        it('should update a property', async () => {
+        const res = await request(app)
+            .put(`/api/v1/properties/${testProperty.id}`)
+            .set('Authorization', `Bearer ${authToken}`)
+            .send({ title: 'Updated Title' });
 
-    //         it('should return 404 for non-existent property', async () => {
-    //         const res = await request(app)
-    //             .get('/api/v1/properties/9999');
+        expect(res.status).toBe(200);
+        expect(res.body.title).toBe('Updated Title');
+        });
 
-    //         expect(res.status).toBe(404);
-    //     });
-    // });
+        it('should reject unauthorized updates', async () => {
+        // Create regular user
+        await request(app)
+            .post('/api/v1/users/register')
+            .send({
+            email: 'regular@test.com',
+            password: 'Test@1234',
+            role: 'regular'
+            });
 
-    // describe('PUT /properties/:id', () => {
-    //     it('should update a property', async () => {
-    //         const updates = {
-    //             title: 'Updated Beach Villa',
-    //             pricePerNight: 300
-    //         };
+        // Login as regular user
+        const loginRes = await request(app)
+            .post('/api/v1/users/login')
+            .send({
+            email: 'regular@test.com',
+            password: 'Test@1234'
+            });
 
-    //         const res = await request(app)
-    //             .put(`/api/v1/properties/${testProperty.id}`)
-    //             .set('Authorization', `Bearer ${authToken}`)
-    //             .send(updates);
+        const res = await request(app)
+            .put(`/api/v1/properties/${testProperty.id}`)
+            .set('Authorization', `Bearer ${loginRes.body.token}`)
+            .send({ title: 'Unauthorized Update' });
 
-    //         expect(res.status).toBe(200);
-    //         expect(res.body.title).toBe(updates.title);
-    //     });
+        expect(res.status).toBe(403);
+        });
+    });
 
-    //     it('should reject unauthorized updates', async () => {
-    //         // Register regular user through API
-    //         const registerRes = await request(app)
-    //             .post('/api/v1/users/register')
-    //             .send({
-    //                 email: 'regular@test.com',
-    //                 password: 'Test@1234',
-    //                 role: 'user'
-    //             });
+    describe('DELETE /properties/:id', () => {
+        it('should delete a property', async () => {
+            const createRes = await request(app)
+              .post('/api/v1/properties')
+              .set('Authorization', `Bearer ${authToken}`)
+              .send(testPropertyData);
+          
+            const deleteRes = await request(app)
+              .delete(`/api/v1/properties/${createRes.body.id}`) // Ensure ID is properly passed
+              .set('Authorization', `Bearer ${authToken}`);
+          
+            expect(deleteRes.status).toBe(204);
+        });
+    
+        it('should return 404 for non-existent property', async () => {
+            const res = await request(app)
+                .delete('/api/v1/properties/9999')
+                .set('Authorization', `Bearer ${authToken}`);
         
-    //         // Login to get regular user token
-    //         const loginRes = await request(app)
-    //             .post('/api/v1/users/login')
-    //             .send({
-    //                 email: 'regular@test.com',
-    //                 password: 'Test@1234'
-    //             });
-            
-    //         const regularToken = loginRes.body.token;
-        
-    //         const res = await request(app)
-    //             .put(`/api/v1/properties/${testProperty.id}`)
-    //             .set('Authorization', `Bearer ${regularToken}`)
-    //             .send({ title: 'Unauthorized Update' });
-        
-    //         expect(res.status).toBe(403);
-    //     });
-    // });
+            expect(res.status).toBe(404);
+            expect(res.body.message).toBe('Property not found');
+        });
+    
+        it('should reject unauthorized requests', async () => {
+        // Create regular user
+        await request(app)
+            .post('/api/v1/users/register')
+            .send({
+                email: 'regular@test.com',
+                password: 'Test@1234',
+                role: 'regular'
+            });
+    
+        // Login as regular user
+        const loginRes = await request(app)
+            .post('/api/v1/users/login')
+            .send({
+                email: 'regular@test.com',
+                password: 'Test@1234'
+            });
+    
+        // Attempt to delete property
+        const res = await request(app)
+            .delete(`/api/v1/properties/${testProperty.id}`)
+            .set('Authorization', `Bearer ${loginRes.body.token}`);
+    
+        expect(res.status).toBe(403);
+        });
+    });
 
-    // describe('DELETE /properties/:id', () => {
-    //     it('should delete a property', async () => {
-    //     // Create temp property through API
-    //     const createRes = await request(app)
-    //         .post('/api/v1/properties')
-    //         .set('Authorization', `Bearer ${authToken}`)
-    //         .send({
-    //         title: 'Temp Property',
-    //         description: 'To be deleted',
-    //         pricePerNight: 100,
-    //         availableFrom: '2025-01-01',
-    //         availableTo: '2025-12-31'
-    //         });
+  describe('GET /properties/:id/availability', () => {
+    it('should show available date ranges', async () => {
+      // Create bookings
+      await Booking.bulkCreate([
+        {
+          propertyId: testProperty.id,
+          userId: testUserId,
+          startDate: '2025-01-02',
+          endDate: '2025-01-04',
+          totalPrice: 200,
+          status: 'confirmed'
+        },
+        {
+          propertyId: testProperty.id,
+          userId: testUserId,
+          startDate: '2025-01-06',
+          endDate: '2025-01-08',
+          totalPrice: 200,
+          status: 'confirmed'
+        }
+      ]);
 
-    //     const res = await request(app)
-    //         .delete(`/api/v1/properties/${createRes.body.id}`)
-    //         .set('Authorization', `Bearer ${authToken}`);
+      const res = await request(app)
+        .get(`/api/v1/properties/${testProperty.id}/availability`)
+        .query({ from: '2025-01-01', to: '2025-01-10' });
 
-    //     expect(res.status).toBe(204);
+      expect(res.status).toBe(200);
+      expect(res.body.availability).toEqual([
+        { from: '2025-01-01', to: '2025-01-02' },
+        { from: '2025-01-05', to: '2025-01-06' },
+        { from: '2025-01-09', to: '2025-01-10' }
+      ]);
+    });
 
-    //     // Verify deletion
-    //     const checkRes = await request(app)
-    //         .get(`/api/v1/properties/${createRes.body.id}`);
-        
-    //     expect(checkRes.status).toBe(404);
-    //     });
-    // });
+    it('should return empty array when fully booked', async () => {
+      await Booking.create({
+        propertyId: testProperty.id,
+        userId: testUserId,
+        startDate: '2025-01-01',
+        endDate: '2025-01-10',
+        totalPrice: 900,
+        status: 'confirmed'
+      });
 
-    // describe('GET /properties/:id/availability', () => {
-    //     it('should get property availability', async () => {
-    //     // Create test bookings directly
-    //     await Booking.bulkCreate([
-    //         {
-    //         propertyId: testProperty.id,
-    //         userId: testUserId,
-    //         startDate: '2025-01-02',
-    //         endDate: '2025-01-04',
-    //         totalPrice: 200,
-    //         status: 'confirmed'
-    //         },
-    //         {
-    //         propertyId: testProperty.id,
-    //         userId: testUserId,
-    //         startDate: '2025-01-06',
-    //         endDate: '2025-01-08',
-    //         totalPrice: 200,
-    //         status: 'confirmed'
-    //         }
-    //     ]);
+      const res = await request(app)
+        .get(`/api/v1/properties/${testProperty.id}/availability`)
+        .query({ from: '2025-01-01', to: '2025-01-10' });
 
-    //     const res = await request(app)
-    //         .get(`/api/v1/properties/${testProperty.id}/availability`);
-
-    //     expect(res.status).toBe(200);
-    //     expect(res.body.availability).toEqual([
-    //         { from: '2025-01-01', to: '2025-01-02' },
-    //         { from: '2025-01-05', to: '2025-01-06' },
-    //         { from: '2025-01-09', to: '2025-01-10' }
-    //     ]);
-    //     });
-
-    //     it('should return empty array for fully booked property', async () => {
-    //     await Booking.create({
-    //         propertyId: testProperty.id,
-    //         userId: testUserId,
-    //         startDate: '2025-01-01',
-    //         endDate: '2025-01-10',
-    //         totalPrice: 900,
-    //         status: 'confirmed'
-    //     });
-
-    //     const res = await request(app)
-    //         .get(`/api/v1/properties/${testProperty.id}/availability`);
-
-    //     expect(res.status).toBe(200);
-    //     expect(res.body.availability).toEqual([]);
-    //     });
-    // });
+      expect(res.status).toBe(200);
+      expect(res.body.availability).toEqual([]);
+    });
+  });
 });

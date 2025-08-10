@@ -64,17 +64,25 @@ export async function updateProperty(req: Request, res: Response) {
 }
 
 // [DELETE] /properties/:id - delete property by id
-export async function deleteProperty(req: Request, res: Response) {
+export const deleteProperty = async (req: Request, res: Response) => {
   try {
-    const property = await Property.findByPk(req.params.id);
-    if (!property) return res.status(404).json({ message: 'Property not found' });
+    const propertyId = parseInt(req.params.id);
+    if (isNaN(propertyId)) {
+      return res.status(400).json({ message: 'Invalid property ID' });
+    }
+
+    const property = await Property.findByPk(propertyId);
+    if (!property) {
+      return res.status(404).json({ message: 'Property not found' });
+    }
 
     await property.destroy();
-    res.status(204).send();
+    return res.status(204).end();
   } catch (error) {
-    res.status(500).json({ message: 'Failed to delete property' });
+    console.error('Delete property error:', error);
+    return res.status(500).json({ message: 'Internal server error' });
   }
-}
+};
 
 // [GET] /properties/:id/availability - get available date ranges excluding bookings
 export async function getAvailability(req: Request, res: Response) {
