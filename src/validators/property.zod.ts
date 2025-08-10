@@ -61,23 +61,7 @@ export const UpdatePropertySchema = z.object({
   message: "At least one field must be provided for update"
 });
 
-// For availability checks
-export const AvailabilitySchema = z.object({
-  startDate: z.string().refine(isValidDate),
-  endDate: z.string().refine(isValidDate)
-}).superRefine((data, ctx) => {
-  const start = new Date(data.startDate);
-  const end = new Date(data.endDate);
-  if (end <= start) {
-    ctx.addIssue({
-      code: "custom",
-      message: "End date must be after start date",
-      path: ["endDate"]
-    });
-  }
-});
 
 // TypeScript types
 export type CreatePropertyInput = z.infer<typeof CreatePropertySchema>;
 export type UpdatePropertyInput = z.infer<typeof UpdatePropertySchema>;
-export type AvailabilityInput = z.infer<typeof AvailabilitySchema>;

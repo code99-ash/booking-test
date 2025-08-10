@@ -1,12 +1,13 @@
 import { NextFunction, Request, Response } from 'express';
 import {
-    AvailabilitySchema,
     CreatePropertySchema,
     UpdatePropertySchema,
 } from '../validators/property.zod'; // Update import if needed
 import { LoginUserSchema, RegisterUserSchema } from '../validators/user.zod';
 
 // Property Validators
+export * from '../validators/availability.zod';
+
 export const validateCreateProperty = (req: Request, res: Response, next: NextFunction) => {
   const result = CreatePropertySchema.safeParse(req.body);
   handleValidationResult(result, req, res, next);
@@ -14,11 +15,6 @@ export const validateCreateProperty = (req: Request, res: Response, next: NextFu
 
 export const validateUpdateProperty = (req: Request, res: Response, next: NextFunction) => {
   const result = UpdatePropertySchema.safeParse(req.body);
-  handleValidationResult(result, req, res, next);
-};
-
-export const validateAvailability = (req: Request, res: Response, next: NextFunction) => {
-  const result = AvailabilitySchema.safeParse(req.body);
   handleValidationResult(result, req, res, next);
 };
 
@@ -32,6 +28,7 @@ export const validateLogin = (req: Request, res: Response, next: NextFunction) =
   const result = LoginUserSchema.safeParse(req.body);
   handleValidationResult(result, req, res, next);
 };
+
 
 // Shared validation handler
 function handleValidationResult(

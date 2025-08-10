@@ -181,38 +181,58 @@ router.delete('/:id', authenticate, adminOnly,  deleteProperty);
  * @swagger
  * /properties/{id}/availability:
  *   get:
- *     summary: Get available date ranges for a property
+ *     summary: Check property availability
+ *     description: |
+ *       Returns available date ranges between requested dates, considering:
+ *       - Property's configured availability window
+ *       - Existing bookings that block dates
  *     tags: [Properties]
  *     parameters:
  *       - in: path
  *         name: id
- *         description: Property ID
  *         required: true
  *         schema:
  *           type: integer
+ *           example: 1
+ *       - in: query
+ *         name: from
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: date
+ *           example: "2025-01-01"
+ *           description: Start date (YYYY-MM-DD)
+ *       - in: query
+ *         name: to
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: date
+ *           example: "2025-01-10"
+ *           description: End date (YYYY-MM-DD)
  *     responses:
  *       200:
- *         description: Available date ranges for the property
+ *         description: Successfully returned available slots
  *         content:
  *           application/json:
  *             schema:
- *               type: object
- *               properties:
- *                 availability:
- *                   type: array
- *                   items:
- *                     type: object
- *                     properties:
- *                       from:
- *                         type: string
- *                         format: date
- *                         example: "2025-08-10"
- *                       to:
- *                         type: string
- *                         format: date
- *                         example: "2025-08-15"
+ *               $ref: '#/components/schemas/AvailabilityWindow'
+ *       400:
+ *         description: Invalid request
+ *         content:
+ *           application/json:
+ *             schema:
+ *               oneOf:
+ *                 - $ref: '#/components/schemas/AvailabilityError'
+ *                 - $ref: '#/components/schemas/ErrorResponse'
  *       404:
  *         description: Property not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       500:
+ *         description: Internal server error
  *         content:
  *           application/json:
  *             schema:

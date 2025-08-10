@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { Op } from 'sequelize';
 import Booking from '../models/booking.model';
 import Property from '../models/property.model';
 
@@ -79,51 +80,90 @@ export const deleteProperty = async (req: Request, res: Response) => {
     await property.destroy();
     return res.status(204).end();
   } catch (error) {
-    console.error('Delete property error:', error);
     return res.status(500).json({ message: 'Internal server error' });
   }
 };
 
 // [GET] /properties/:id/availability - get available date ranges excluding bookings
-export async function getAvailability(req: Request, res: Response) {
+export const getAvailability = async (req: Request, res: Response) => {
   try {
-    const propertyId = Number(req.params.id);
-    const property = await Property.findByPk(propertyId);
-    if (!property) return res.status(404).json({ message: 'Property not found' });
+    // 1. Validate input
+    const { from, to } = req.query;
+    
+    if (!from || !to) {
+      return res.status(400).json({ message: 'Missing date range parameters' });
+    }
 
+    const fromDate = new Date(from as string);
+    const toDate = new Date(to as string);
+    
+    if (fromDate >= toDate) {
+      return res.status(400).json({ message: 'End date must be after start date' });
+    }
+
+    // 2. Check property exists
+    const property = await Property.findByPk(req.params.id);
+    if (!property) {
+      return res.status(404).json({ message: 'Property not found' });
+    }
+
+    // 3. Check against property's availability window
+    const propertyAvailableFrom = new Date(property.availableFrom);
+    const propertyAvailableTo = new Date(property.availableTo);
+    
+    if (fromDate < propertyAvailableFrom || toDate > propertyAvailableTo) {
+      return res.status(400).json({
+        message: 'Requested dates outside property availability',
+        propertyAvailability: {
+          from: property.availableFrom,
+          to: property.availableTo
+        }
+      });
+    }
+
+    // // STILL CONSIDERABLE 
+    // 4. Find conflicting bookings
     const bookings = await Booking.findAll({
-      where: { propertyId },
-      order: [['startDate', 'ASC']],
+      where: {
+        propertyId: property.id,
+        [Op.and]: [
+          { startDate: { [Op.lt]: toDate } },
+          { endDate: { [Op.gt]: fromDate } }
+        ]
+      },
+      order: [['startDate', 'ASC']]
     });
 
-    const availableFrom = new Date(property.availableFrom);
-    const availableTo = new Date(property.availableTo);
-
-    let freeRanges = [];
-    let cursor = availableFrom;
+    // 5. Calculate available slots
+    const availability = [];
+    let lastAvailable = fromDate;
 
     for (const booking of bookings) {
       const bookingStart = new Date(booking.startDate);
       const bookingEnd = new Date(booking.endDate);
 
-      if (bookingStart > cursor) {
-        freeRanges.push({
-          from: cursor.toISOString().slice(0, 10),
-          to: bookingStart.toISOString().slice(0, 10),
+      if (bookingStart > lastAvailable) {
+        availability.push({
+          from: lastAvailable.toISOString().split('T')[0],
+          to: bookingStart.toISOString().split('T')[0]
         });
       }
-      if (bookingEnd > cursor) cursor = new Date(bookingEnd.getTime() + 86400000);
+      
+      // Target the future tense
+      lastAvailable = new Date(Math.max(lastAvailable.getTime(), bookingEnd.getTime()));
     }
 
-    if (cursor <= availableTo) {
-      freeRanges.push({
-        from: cursor.toISOString().slice(0, 10),
-        to: availableTo.toISOString().slice(0, 10),
+    // Add remaining slot
+    if (lastAvailable < toDate) {
+      availability.push({
+        from: lastAvailable.toISOString().split('T')[0],
+        to: toDate.toISOString().split('T')[0]
       });
     }
 
-    res.json({ availability: freeRanges });
+    return res.status(200).json({ availability });
+
   } catch (error) {
-    res.status(500).json({ message: 'Failed to get availability' });
+    return res.status(500).json({ message: 'Internal server error' });
   }
-}
+};

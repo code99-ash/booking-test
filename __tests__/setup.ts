@@ -1,7 +1,4 @@
 import sequelize from '../src/config/db';
-import Booking from '../src/models/booking.model';
-import Property from '../src/models/property.model';
-import User from '../src/models/user.model';
 
 beforeAll(async () => {
   // Sync all models in correct order
@@ -9,8 +6,8 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await Booking.destroy({ where: {}, truncate: true, cascade: true });  
-  await Property.destroy({ where: {}, truncate: true, cascade: true });
-  await User.destroy({ where: {}, truncate: true, cascade: true });
+  // await Booking.destroy({ where: {}, truncate: true, cascade: true });
+  // await Property.destroy({ where: {}, truncate: true, cascade: true });
+  // await User.destroy({ where: {}, truncate: true, cascade: true });
   await sequelize.close();
 });
